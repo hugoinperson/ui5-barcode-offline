@@ -1,0 +1,174 @@
+/* Fix asymmetric page content padding */
+.sapMPage > section,
+.sapMPage > section > div {
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+}
+
+/* Scan hint text below button */
+.scanHint {
+	font-size: 0.85rem;
+	color: #666;
+}
+
+/* Stats bar */
+.statsBar {
+	background: #f7f7f7;
+	border-radius: 8px;
+	padding: 0.75rem 0;
+}
+
+.statBox {
+	padding: 0.25rem 1rem;
+}
+
+/* Full width message strip */
+.fullWidth {
+	width: 100%;
+}
+
+/* Section labels */
+.sectionLabel {
+	font-weight: bold;
+	font-size: 0.9rem;
+}
+
+/* Config panel */
+.configSectionLabel {
+	font-weight: bold;
+	font-size: 0.95rem;
+}
+
+.configRow {
+	padding: 0.25rem 0;
+}
+
+.configLabel {
+	min-width: 6rem;
+}
+
+/* API info display */
+.apiInfoBlock {
+	background: #f5f5f5;
+	border: 1px solid #ddd;
+	border-radius: 6px;
+	padding: 0.75rem;
+	font-family: monospace;
+	font-size: 0.8rem;
+	white-space: pre-wrap;
+	word-break: break-all;
+	max-height: 20rem;
+	overflow-y: auto;
+	margin: 0;
+}
+
+/* Barcode display rows */
+.barcodeRow {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: flex-end;
+	padding: 12px 8px;
+	background: #fff;
+	border: 1px solid #e0e0e0;
+	border-radius: 4px;
+	min-height: 80px;
+	overflow-x: auto;
+}
+
+.barcodeItem {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	flex-shrink: 0;
+}
+
+.barcodeItem svg,
+.barcodeItem canvas {
+	display: block;
+}
+
+.barcodeLabel {
+	font-size: 0.65rem;
+	color: #666;
+	margin-top: 2px;
+	text-align: center;
+	word-break: break-all;
+	max-width: 100px;
+}
+
+/* Hide native UI5 scanner arrows — replaced by numbered labels */
+.sapNdcRTCDialogBarcodeAvatar {
+	opacity: 0 !important;
+}
+
+/* Hide native pause/photo control buttons at bottom */
+.sapNdcRTCDialogControlFlexBoxWithPauseButton,
+.sapNdcRTCDialogControlFlexBoxWithoutPauseButton {
+	display: none !important;
+}
+
+/* Numbered barcode labels above detected codes */
+.bcNumberLabel {
+	background: rgba(0, 120, 255, 0.9);
+	color: white;
+	font-size: 1.2rem;
+	font-weight: bold;
+	width: 32px;
+	height: 32px;
+	line-height: 32px;
+	text-align: center;
+	border-radius: 50%;
+	pointer-events: none;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* Bottom button bar for selecting numbered barcodes */
+.bcNumberButtonBar {
+	position: absolute;
+	bottom: 1rem;
+	left: 1rem;
+	right: 1rem;
+	z-index: 1001;
+	display: none;
+	gap: 0.75rem;
+	justify-content: center;
+	align-items: center;
+}
+
+.bcNumberButton {
+	background: rgba(0, 120, 255, 0.9);
+	color: white;
+	font-size: 2rem;
+	font-weight: bold;
+	flex: 1;
+	height: 4.5rem;
+	max-width: 12rem;
+	border: 3px solid white;
+	border-radius: 12px;
+	cursor: pointer;
+	box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+	-webkit-tap-highlight-color: transparent;
+	touch-action: manipulation;
+}
+
+.bcNumberButton:active {
+	background: rgba(0, 90, 200, 1);
+	transform: scale(0.97);
+}
+
+/* Storage type label */
+.storageLabel {
+	font-size: 0.7rem !important;
+	color: #888;
+}
+
+/* Mobile adjustments */
+@media (max-width: 600px) {
+	.statsBar {
+		padding: 0.5rem 0;
+	}
+
+	.statBox {
+		padding: 0.25rem 0.5rem;
+	}
+}

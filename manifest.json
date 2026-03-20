@@ -1,0 +1,38 @@
+{
+	"_version": "1.21.0",
+	"sap.app": {
+		"id": "barcode.test",
+		"type": "application",
+		"title": "PSEG Demo",
+		"applicationVersion": {
+			"version": "1.0.0"
+		}
+	},
+	"sap.ui": {
+		"technology": "UI5",
+		"deviceTypes": {
+			"desktop": true,
+			"tablet": true,
+			"phone": true
+		}
+	},
+	"sap.ui5": {
+		"rootView": {
+			"viewName": "barcode.test.view.Main",
+			"type": "XML",
+			"id": "mainView"
+		},
+		"dependencies": {
+			"minUI5Version": "1.120.0",
+			"libs": {
+				"sap.m": {},
+				"sap.ui.layout": {},
+				"sap.ndc": {}
+			}
+		},
+		"contentDensities": {
+			"compact": true,
+			"cozy": true
+		}
+	}
+}

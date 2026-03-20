@@ -1,0 +1,222 @@
+<mvc:View
+	xmlns="sap.m"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:l="sap.ui.layout"
+	xmlns:f="sap.ui.layout.form"
+	xmlns:core="sap.ui.core"
+	xmlns:ndc="sap.ndc"
+	xmlns:html="http://www.w3.org/1999/xhtml"
+	controllerName="barcode.test.controller.Main"
+	displayBlock="true">
+
+	<App id="app">
+		<pages>
+			<Page id="mainPage" title="PSEG Demo" titleAlignment="Center" enableScrolling="true" class="sapUiNoContentPadding">
+				<headerContent>
+					<ToolbarSpacer />
+					<ObjectStatus
+						id="onlineStatus"
+						text="{= ${/isOnline} ? 'Online' : 'Offline'}"
+						state="{= ${/isOnline} ? 'Success' : 'Error'}"
+						icon="{= ${/isOnline} ? 'sap-icon://connected' : 'sap-icon://disconnected'}" />
+				</headerContent>
+				<content>
+
+					<!-- Scan Button (big, glove-friendly) -->
+					<Panel id="scannerPanel" headerText="Scanner" class="sapUiSmallMargin">
+						<VBox class="sapUiSmallMargin" alignItems="Center">
+							<Button
+								id="scanButton"
+								text="SCAN BARCODE"
+								icon="sap-icon://bar-code"
+								type="Emphasized"
+								press="onScanBarcode"
+								/>
+							<Text text="{/scanButtonHint}" class="sapUiSmallMarginTop scanHint" />
+
+							<!-- Scanner status -->
+							<HBox justifyContent="Center" class="sapUiSmallMarginTop">
+								<ObjectStatus
+									id="scannerStatus"
+									text="Checking scanner..."
+									state="None"
+									icon="sap-icon://sys-help" />
+							</HBox>
+
+							<!-- Last scan result -->
+							<MessageStrip
+								id="lastScanStrip"
+								text="No scans yet"
+								type="Information"
+								showIcon="true"
+								class="sapUiSmallMarginTop fullWidth" />
+						</VBox>
+					</Panel>
+
+					<!-- Scanner API Info -->
+					<Panel id="apiInfoPanel" headerText="Scanner API Info" expandable="true" expanded="false" class="sapUiSmallMargin">
+						<VBox class="sapUiSmallMargin">
+							<Button text="Refresh API Info" icon="sap-icon://refresh" press="onRefreshApiInfo" class="sapUiSmallMarginBottom" />
+							<html:pre id="apiInfoDisplay" class="apiInfoBlock">Press "Refresh API Info" to load...</html:pre>
+						</VBox>
+					</Panel>
+
+					<!-- Scanner Config Controls -->
+					<Panel id="configPanel" headerText="Scanner Configuration" expandable="true" expanded="false" class="sapUiSmallMargin">
+						<VBox class="sapUiSmallMargin">
+
+							<Label text="Multi-Scan Settings" class="sapUiSmallMarginBottom configSectionLabel" />
+
+							<HBox alignItems="Center" class="sapUiTinyMarginBottom configRow">
+								<CheckBox
+									id="cbMultiScan"
+									text="Multi-scan enabled (up to 10 per session)"
+									selected="{/config/multiScanEnabled}"
+									select="onConfigChange" />
+							</HBox>
+							<HBox alignItems="Center" class="sapUiTinyMarginBottom configRow">
+								<CheckBox
+									id="cbShowPause"
+									text="Show pause button"
+									selected="{/config/showPauseButton}"
+									select="onConfigChange" />
+							</HBox>
+							<HBox alignItems="Center" class="sapUiTinyMarginBottom configRow">
+								<CheckBox
+									id="cbPauseResult"
+									text="Pause after detection (aiming time)"
+									selected="{/config/pauseIfHasResult}"
+									select="onConfigChange" />
+							</HBox>
+							<HBox alignItems="Center" class="sapUiTinyMarginBottom configRow">
+								<CheckBox
+									id="cbStopOneResult"
+									text="Stop if only one result"
+									selected="{/config/stopIfOnlyHasOneResult}"
+									select="onConfigChange" />
+							</HBox>
+
+							<Label text="Camera Settings" class="sapUiSmallMarginTop sapUiSmallMarginBottom configSectionLabel" />
+
+							<HBox alignItems="Center" class="sapUiTinyMarginBottom configRow">
+								<Label text="Frame rate:" class="sapUiSmallMarginEnd configLabel" />
+								<Slider
+									id="frameRateSlider"
+									value="{/config/frameRate}"
+									min="1"
+									max="30"
+									step="1"
+									enableTickmarks="true"
+									width="12rem"
+									liveChange="onConfigChange" />
+								<Text text="{= Math.round(${/config/frameRate}) + ' fps'}" class="sapUiSmallMarginBegin" />
+							</HBox>
+
+							<HBox alignItems="Center" class="sapUiTinyMarginBottom configRow">
+								<Label text="Zoom:" class="sapUiSmallMarginEnd configLabel" />
+								<Slider
+									id="zoomSlider"
+									value="{/config/zoom}"
+									min="1"
+									max="5"
+									step="0.5"
+									enableTickmarks="true"
+									width="12rem"
+									liveChange="onConfigChange" />
+								<Text text="{= (Math.round(${/config/zoom} * 10) / 10) + 'x'}" class="sapUiSmallMarginBegin" />
+							</HBox>
+
+							<Button text="Apply Config" icon="sap-icon://accept" type="Emphasized"
+								press="onApplyConfig" class="sapUiSmallMarginTop" />
+						</VBox>
+					</Panel>
+
+					<!-- Stats -->
+					<HBox justifyContent="SpaceAround" class="sapUiSmallMargin statsBar" wrapping="true">
+						<VBox alignItems="Center" class="statBox">
+							<ObjectNumber
+								number="{/scanCount}"
+								unit="scans"
+								state="Information" />
+							<Label text="Total" />
+						</VBox>
+						<VBox alignItems="Center" class="statBox">
+							<ObjectNumber
+								number="{/duplicateCount}"
+								unit="dupes"
+								state="Warning" />
+							<Label text="Duplicates" />
+						</VBox>
+						<VBox alignItems="Center" class="statBox">
+							<ObjectNumber
+								number="{/formatCount}"
+								unit="types"
+								state="Success" />
+							<Label text="Formats" />
+						</VBox>
+						<VBox alignItems="Center" class="statBox">
+							<ObjectNumber
+								number="{/storedCount}"
+								unit="stored"
+								state="None" />
+							<Label text="{/storageType}" class="storageLabel" />
+						</VBox>
+					</HBox>
+
+					<!-- Scan Results Table -->
+					<Panel id="resultsPanel" headerText="Scan Log" class="sapUiSmallMargin">
+						<Table
+							id="scanTable"
+							items="{path: '/scans', sorter: {path: 'timestamp', descending: true}}"
+							noDataText="No barcodes scanned yet. Tap the scan button above."
+							growing="true"
+							growingThreshold="50"
+							alternateRowColors="true">
+							<headerToolbar>
+								<OverflowToolbar>
+									<Title text="Scanned Barcodes" />
+									<ToolbarSpacer />
+									<Label text="{= ${/scans}.length } entries" />
+								</OverflowToolbar>
+							</headerToolbar>
+							<columns>
+								<Column width="3rem">
+									<Text text="#" />
+								</Column>
+								<Column>
+									<Text text="Barcode Value" />
+								</Column>
+								<Column width="8rem" minScreenWidth="Tablet" demandPopin="true" popinDisplay="Inline">
+									<Text text="Format" />
+								</Column>
+								<Column width="10rem" minScreenWidth="Tablet" demandPopin="true" popinDisplay="Inline">
+									<Text text="Time" />
+								</Column>
+								<Column width="5rem" minScreenWidth="Tablet" demandPopin="true" popinDisplay="Inline">
+									<Text text="Dupe?" />
+								</Column>
+							</columns>
+							<items>
+								<ColumnListItem
+									type="Active"
+									highlight="{= ${isDuplicate} ? 'Warning' : 'Success' }">
+									<cells>
+										<ObjectNumber number="{index}" />
+										<Text text="{value}" wrapping="true" />
+										<ObjectStatus text="{format}" state="Information" />
+										<Text text="{timeFormatted}" />
+										<core:Icon
+											src="{= ${isDuplicate} ? 'sap-icon://warning2' : 'sap-icon://accept'}"
+											color="{= ${isDuplicate} ? '#e78c07' : '#2b7c2b'}"
+											size="1.2rem" />
+									</cells>
+								</ColumnListItem>
+							</items>
+						</Table>
+					</Panel>
+
+				</content>
+			</Page>
+		</pages>
+	</App>
+</mvc:View>

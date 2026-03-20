@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>PSEG Demo</title>
+
+	<!-- PWA manifest & meta tags -->
+	<link rel="manifest" href="manifest.webmanifest">
+	<meta name="theme-color" content="#1a73e8">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+	<meta name="apple-mobile-web-app-title" content="PSEG Demo">
+	<link rel="apple-touch-icon" href="icon-180.png">
+	<link rel="icon" type="image/svg+xml" href="icon.svg">
+
+	<script id="sap-ui-bootstrap"
+		src="https://ui5.sap.com/1.120.30/resources/sap-ui-core.js"
+		data-sap-ui-theme="sap_horizon"
+		data-sap-ui-libs="sap.m, sap.ui.layout, sap.ndc"
+		data-sap-ui-compatVersion="edge"
+		data-sap-ui-async="true"
+		data-sap-ui-resourceroots='{ "barcode.test": "./" }'
+		data-sap-ui-oninit="module:sap/ui/core/ComponentSupport">
+	</script>
+
+	<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+
+	<link rel="stylesheet" href="css/style.css?v=5">
+
+	<!-- Service Worker registration + debug -->
+	<script>
+	var _swDebug = [];
+	var _swCacheVersion = '—';
+
+	function swLog(msg) {
+		var el = document.getElementById('sw-debug-log');
+		if (el) el.textContent = msg;
+		console.log('[SW] ' + msg);
+	}
+
+	function swStatus(msg) {
+		var el = document.getElementById('sw-status-line');
+		if (el) el.textContent = msg;
+	}
+
+	function checkCaches() {
+		if (!('caches' in window)) return;
+		caches.keys().then(function(names) {
+			if (!names.length) { swLog('No caches found'); return; }
+			// Extract version from cache name
+			var name = names.find(function(n) { return n.startsWith('bcscan-'); }) || names[0];
+			_swCacheVersion = name.replace('bcscan-', '');
+			var el = document.getElementById('sw-cache-version');
+			if (el) el.textContent = _swCacheVersion;
+
+			var promises = names.map(function(n) {
+				return caches.open(n).then(function(c) { return c.keys(); }).then(function(r) { return { name: n, count: r.length }; });
+			});
+			Promise.all(promises).then(function(results) {
+				var total = results.reduce(function(s, r) { return s + r.count; }, 0);
+				swLog(total + ' files cached in ' + results.map(function(r) { return r.name + '(' + r.count + ')'; }).join(', '));
+			});
+		});
+	}
+
+	if ('serviceWorker' in navigator) {
+		var refreshing = false;
+		navigator.serviceWorker.addEventListener('controllerchange', function () {
+			if (!refreshing) {
+				refreshing = true;
+				swStatus('Updating...');
+				setTimeout(function() { window.location.reload(); }, 500);
+			}
+		});
+
+		window.addEventListener('load', function () {
+			navigator.serviceWorker.register('./service-worker.js').then(function (reg) {
+				var state = reg.active ? 'active' : reg.waiting ? 'waiting' : reg.installing ? 'installing' : 'none';
+				var controlling = navigator.serviceWorker.controller ? 'yes' : 'no';
+				swStatus('SW: ' + state + ' | controlling: ' + controlling);
+
+				if (reg.installing) {
+					reg.installing.addEventListener('statechange', function() {
+						swStatus('SW: ' + this.state);
+						if (this.state === 'activated') setTimeout(checkCaches, 1000);
+					});
+				}
+				// Check caches after a moment
+				setTimeout(checkCaches, 2000);
+			}).catch(function (err) {
+				swStatus('SW failed: ' + err.message);
+			});
+		});
+	} else {
+		swStatus('SW not supported');
+	}
+	</script>
+</head>
+<body class="sapUiBody" id="content" style="padding-bottom: 36px;">
+	<!-- SW Debug overlay (hidden for demo, remove display:none to show) -->
+	<div id="sw-debug-panel" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;background:rgba(0,0,0,0.85);color:#00ff33;font-family:monospace;font-size:11px;padding:6px 10px;border-top:2px solid #00ff33;">
+		<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+			<span>🔧 Cache: <strong id="sw-cache-version">—</strong></span>
+			<span id="sw-status-line" style="flex:1;text-align:center;">Loading...</span>
+			<span id="sw-debug-log" style="flex:1;text-align:center;color:#88ff88;"></span>
+			<div style="white-space:nowrap;">
+				<button onclick="checkCaches()" style="background:none;border:1px solid #00ff33;color:#00ff33;cursor:pointer;font-size:10px;padding:2px 6px;">🔄</button>
+				<button onclick="document.getElementById('sw-debug-panel').style.display='none'" style="background:none;border:1px solid #00ff33;color:#00ff33;cursor:pointer;font-size:10px;padding:2px 6px;">✕</button>
+			</div>
+		</div>
+	</div>
+
+	<div data-sap-ui-component
+		data-name="barcode.test"
+		data-id="container"
+		data-settings='{ "id": "barcode.test" }'>
+	</div>
+</body>
+</html>

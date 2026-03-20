@@ -1,0 +1,12 @@
+{
+  "name": "ui5-barcode",
+  "version": "1.0.0",
+  "description": "Test the accuracy of SAPUI5's barcode scanning API (`sap.ndc.BarcodeScanner`) when scanning barcodes that are physically close to each other.",
+  "main": "Component.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

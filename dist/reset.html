@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SW Reset</title>
+<style>
+body { font-family: -apple-system, sans-serif; padding: 2rem; background: #111; color: #0f0; }
+pre { background: #222; padding: 1rem; border-radius: 8px; white-space: pre-wrap; font-size: 13px; }
+button { background: #c00; color: white; border: none; padding: 1rem 2rem; font-size: 1.2rem; border-radius: 8px; margin: 0.5rem; cursor: pointer; }
+.success { background: #0a0; }
+</style>
+</head>
+<body>
+<h2>🔧 Service Worker Reset</h2>
+<pre id="log">Starting reset...</pre>
+<button onclick="doReset()">🗑 Nuclear Reset (clear everything)</button>
+<button class="success" onclick="location.href='index.html'">↩ Go to App</button>
+
+<script>
+var logEl = document.getElementById('log');
+function log(msg) {
+	logEl.textContent += '\n' + msg;
+}
+
+async function doReset() {
+	log('\n--- NUCLEAR RESET ---');
+
+	// 1. Unregister all service workers
+	if ('serviceWorker' in navigator) {
+		var regs = await navigator.serviceWorker.getRegistrations();
+		log('Found ' + regs.length + ' SW registrations');
+		for (var r of regs) {
+			await r.unregister();
+			log('Unregistered SW: ' + r.scope);
+		}
+	}
+
+	// 2. Clear all caches
+	if ('caches' in window) {
+		var names = await caches.keys();
+		log('Found ' + names.length + ' caches');
+		for (var name of names) {
+			await caches.delete(name);
+			log('Deleted cache: ' + name);
+		}
+	}
+
+	// 3. Clear localStorage
+	try {
+		localStorage.clear();
+		log('Cleared localStorage');
+	} catch(e) {}
+
+	log('\n✅ DONE! Everything cleared.');
+	log('Now tap "Go to App" to reload fresh.');
+}
+
+// Auto-check status on load
+(async function() {
+	if ('serviceWorker' in navigator) {
+		var regs = await navigator.serviceWorker.getRegistrations();
+		log('Active SWs: ' + regs.length);
+		regs.forEach(function(r) {
+			log('  Scope: ' + r.scope);
+			log('  Active: ' + (r.active ? r.active.scriptURL : 'none'));
+		});
+	}
+	if ('caches' in window) {
+		var names = await caches.keys();
+		log('Caches: ' + names.join(', '));
+		for (var name of names) {
+			var cache = await caches.open(name);
+			var keys = await cache.keys();
+			log('  ' + name + ': ' + keys.length + ' entries');
+		}
+	}
+})();
+</script>
+</body>
+</html>
